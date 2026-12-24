@@ -37,11 +37,21 @@ uniform vec3 uTint;
 void main() {
   vec3 n = normalize(vNormal);
   if (!gl_FrontFacing) n = -n;
+  vec3 viewDir = normalize(uCamPos - vWorld);
   float diff = max(dot(n, uSunDir), 0.0);
   float wrap = max(dot(n, uSunDir) * 0.5 + 0.5, 0.0);
   vec3 base = vColor * uTint;
-  vec3 lit = base * (uAmbient + uSunColor * (diff * 0.82 + wrap * 0.18));
+  // Hemisphere ambient: cool sky bounce from above, warm ground bounce below.
+  vec3 hemi = uAmbient * mix(vec3(0.72, 0.62, 0.5), vec3(0.85, 0.95, 1.12), n.y * 0.5 + 0.5);
+  vec3 lit = base * (hemi + uSunColor * (diff * 0.95 + wrap * wrap * 0.22));
+  // Soft rim light separates silhouettes from the sky at golden hour.
+  float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
+  lit += uSunColor * rim * 0.16 * max(uSunDir.y, 0.0);
   lit = mix(lit, base * 1.65, uEmissive);
+  // Gentle grade: lift saturation slightly, warm the highlights.
+  float luma = dot(lit, vec3(0.299, 0.587, 0.114));
+  lit = mix(vec3(luma), lit, 1.13);
+  lit *= vec3(1.03, 1.0, 0.97);
   float fog = smoothstep(uFogRange.x, uFogRange.y, distance(uCamPos, vWorld));
   gl_FragColor = vec4(mix(lit, uFogColor, fog), uAlpha);
 }`;
@@ -65,10 +75,13 @@ uniform vec3 uSunDir;
 uniform vec3 uSunTint;
 void main() {
   vec3 d = normalize(vDir);
-  float t = pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.35);
+  float t = pow(clamp(d.y * 1.55 + 0.14, 0.0, 1.0), 0.72);
   vec3 col = mix(uHorizonColor, uTopColor, t);
+  // Warm band hugging the horizon so sea and sky meet in light, not a seam.
+  col += uSunTint * pow(1.0 - abs(d.y), 9.0) * 0.22;
   float sunAmount = max(dot(d, uSunDir), 0.0);
-  col += uSunTint * (pow(sunAmount, 600.0) * 0.85 + pow(sunAmount, 24.0) * 0.16);
+  col += uSunTint * (pow(sunAmount, 900.0) * 1.15 + pow(sunAmount, 90.0) * 0.34
+    + pow(sunAmount, 7.0) * 0.13);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -93,11 +106,20 @@ uniform vec3 uCamPos;
 uniform vec3 uSunDir;
 void main() {
   float wave = sin(vWorld.x * 0.32 + uTime * 1.25) * sin(vWorld.z * 0.27 - uTime * 0.9);
-  float sparkle = smoothstep(0.86, 1.0, sin(vWorld.x * 1.7 + uTime * 2.2) * sin(vWorld.z * 1.45 - uTime * 1.7));
-  vec3 col = mix(uDeepColor, uShallowColor, 0.5 + wave * 0.5);
-  col += sparkle * 0.22 * max(uSunDir.y, 0.0);
+  float ripple = sin(vWorld.x * 0.9 - uTime * 1.6 + sin(vWorld.z * 0.7) * 2.2)
+    * sin(vWorld.z * 0.8 + uTime * 1.3);
+  float sparkle = smoothstep(0.82, 1.0, sin(vWorld.x * 1.7 + uTime * 2.2) * sin(vWorld.z * 1.45 - uTime * 1.7));
+  vec3 viewDir = normalize(uCamPos - vWorld);
+  float fresnel = pow(1.0 - max(viewDir.y, 0.0), 2.0);
+  vec3 col = mix(uDeepColor, uShallowColor, 0.42 + wave * 0.34 + ripple * 0.14);
+  col = mix(col, uFogColor * 1.04, fresnel * 0.45);
+  // Sun glitter path: specular streak toward the sun azimuth.
+  vec3 halfVec = normalize(viewDir + uSunDir);
+  float glitter = pow(max(halfVec.y, 0.0), 90.0) * (0.55 + sparkle * 0.9);
+  col += vec3(1.0, 0.88, 0.66) * glitter * max(uSunDir.y, 0.0) * 0.85;
+  col += sparkle * 0.16 * max(uSunDir.y, 0.0);
   float fog = smoothstep(uFogRange.x, uFogRange.y, distance(uCamPos, vWorld));
-  gl_FragColor = vec4(mix(col, uFogColor, fog), 0.82);
+  gl_FragColor = vec4(mix(col, uFogColor, fog), 0.86);
 }`;
 
 const POINTS_VERTEX = `

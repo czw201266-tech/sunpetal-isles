@@ -33,9 +33,9 @@ function part(renderer, units, parent, kind, x, y, z, sx, sy, sz, color, options
 // The hero: a travelling lamplighter with cloak, hat, scarf and lantern.
 export function drawHero(renderer, units, player, time) {
   const bob = Math.abs(Math.sin(player.stride)) * 0.14 * player.moveBlend;
-  const parent = mat4Compose(player.x, player.y + bob, player.z, player.heading);
+  const parent = mat4Compose(player.x, player.y + bob, player.z, player.heading, 0, 0, 1.18);
   const swing = Math.sin(player.stride) * 0.75 * player.moveBlend;
-  const cloak = 0x2e6f73;
+  const cloak = 0x1f7a7d;
   // Legs and boots, swinging against the stride.
   part(renderer, units, parent, 'box', -0.24, 0.52, 0, 0.34, 1.05, 0.4, 0x4a3a2c, { rotX: swing });
   part(renderer, units, parent, 'box', 0.24, 0.52, 0, 0.34, 1.05, 0.4, 0x4a3a2c, { rotX: -swing });
@@ -52,7 +52,10 @@ export function drawHero(renderer, units, player, time) {
   part(renderer, units, parent, 'cone', 0.86, 1.68, 0.62, 0.55, 0.3, 0.55, 0x37424a);
   // Head, scarf and wide-brim hat with a feather.
   part(renderer, units, parent, 'sphere', 0, 2.95, 0, 0.78, 0.86, 0.78, 0xf0c8a0);
-  part(renderer, units, parent, 'cylinder', 0, 2.62, 0, 0.85, 0.34, 0.85, 0xd96c2c);
+  part(renderer, units, parent, 'cylinder', 0, 2.62, 0, 0.88, 0.38, 0.88, 0xe06a24);
+  // Scarf tail streaming behind, readable in silhouette.
+  part(renderer, units, parent, 'box', 0.18, 2.42, -0.62, 0.42, 0.95, 0.14, 0xe06a24,
+    { rotX: 0.5 + Math.sin(time * 3.1) * 0.08 });
   part(renderer, units, parent, 'cylinder', 0, 3.32, 0, 1.5, 0.1, 1.5, 0x8a5a34);
   part(renderer, units, parent, 'cone', 0, 3.72, 0, 0.95, 0.85, 0.95, 0xa37c50);
   part(renderer, units, parent, 'box', 0.42, 3.95, -0.1, 0.1, 0.85, 0.26, 0xc7432e, { rotZ: -0.5 });
@@ -89,7 +92,10 @@ export function drawBoat(renderer, units, boat, time) {
   part(renderer, units, parent, 'box', 0, 0.55, 0, 2.9, 1.15, 7.6, 0x8a5a34);
   part(renderer, units, parent, 'box', 0, 0.62, 4.35, 1.7, 1.0, 2.2, 0x8a5a34, { rotY: 0.0 });
   part(renderer, units, parent, 'cone', 0, 0.62, 5.6, 1.65, 1.0, 2.4, 0x77522f, { rotX: Math.PI / 2 });
-  part(renderer, units, parent, 'box', 0, 1.18, 0, 3.25, 0.22, 8.1, 0xa37c50);
+  part(renderer, units, parent, 'box', -1.55, 1.18, 0, 0.28, 0.24, 8.1, 0xc7432e);
+  part(renderer, units, parent, 'box', 1.55, 1.18, 0, 0.28, 0.24, 8.1, 0xc7432e);
+  part(renderer, units, parent, 'box', 0, 1.12, -3.95, 3.25, 0.24, 0.3, 0xc7432e);
+  part(renderer, units, parent, 'box', 0, 0.28, 0, 3.0, 0.3, 7.7, 0x4e7d8c);
   part(renderer, units, parent, 'box', 0, 1.02, -2.2, 2.5, 0.18, 0.8, 0xc9a86a);
   part(renderer, units, parent, 'box', 0, 1.02, 1.6, 2.5, 0.18, 0.8, 0xc9a86a);
   part(renderer, units, parent, 'box', 0, 0.95, -3.6, 2.2, 0.7, 0.9, 0xb5502e);
@@ -97,9 +103,13 @@ export function drawBoat(renderer, units, boat, time) {
   part(renderer, units, parent, 'cylinder', 0, 4.6, 0.7, 0.22, 7.4, 0.22, 0x6b4a2f);
   part(renderer, units, parent, 'cylinder', 0, 2.15, -1.15, 0.14, 4.6, 0.14, 0x6b4a2f, { rotX: Math.PI / 2 - 0.16 });
   const sailParent = mat4Multiply(parent, mat4Compose(0, 0, 0.7, boat.sailSwing));
-  part(renderer, units, sailParent, 'box', 0.06, 4.9, -1.85, 0.07, 5.6, 3.9, 0xf6ead2);
-  part(renderer, units, sailParent, 'box', 0.11, 5.6, -1.85, 0.05, 1.1, 3.9, 0xd96c2c);
-  part(renderer, units, sailParent, 'octa', 0.16, 4.2, -1.85, 0.1, 1.15, 1.15, 0xffd166, { emissive: 0.25 });
+  part(renderer, units, sailParent, 'box', 0.06, 5.1, -1.95, 0.07, 6.1, 4.3, 0xfaf0da, { emissive: 0.22 });
+  part(renderer, units, sailParent, 'box', 0.11, 7.55, -1.95, 0.05, 1.15, 4.3, 0xc7432e);
+  part(renderer, units, sailParent, 'box', 0.11, 2.75, -1.95, 0.05, 0.7, 4.3, 0x4e8f9c);
+  part(renderer, units, sailParent, 'octa', 0.16, 5.0, -1.95, 0.1, 1.7, 1.7, 0xffb84d, { emissive: 0.35 });
+  // Pennant at the masthead.
+  part(renderer, units, parent, 'box', 0.55, 8.35, 0.7, 1.15, 0.42, 0.06, 0xc7432e,
+    { rotY: Math.sin(time * 2.4) * 0.25 });
   // Stern lantern and a coil of rope.
   part(renderer, units, parent, 'box', 0, 2.0, -4.05, 0.4, 0.55, 0.4, 0xffc46b, { emissive: 0.55 });
   part(renderer, units, parent, 'cylinder', 0.9, 1.35, 2.9, 0.85, 0.28, 0.85, 0xc9a86a);
@@ -108,12 +118,13 @@ export function drawBoat(renderer, units, boat, time) {
 export function drawWindmillBlades(renderer, units, time) {
   const wm = PLACES.windmill;
   const baseY = heightAt(wm.x, wm.z);
-  const parent = mat4Compose(wm.x, baseY + 11.4, wm.z + 3.4, 0, 0, time * 0.55);
-  part(renderer, units, parent, 'sphere', 0, 0, 0, 0.9, 0.9, 0.9, 0x6b4a2f);
+  const parent = mat4Compose(wm.x, baseY + 14.3, wm.z + 3.7, 0, 0, time * 0.55);
+  part(renderer, units, parent, 'sphere', 0, 0, 0, 1.05, 1.05, 1.05, 0x6b4a2f);
   for (let i = 0; i < 4; i++) {
     const blade = mat4Multiply(parent, mat4Compose(0, 0, 0, 0, 0, (i / 4) * Math.PI * 2));
-    part(renderer, units, blade, 'box', 0, 3.6, 0, 0.34, 7.2, 0.18, 0x8a6a45);
-    part(renderer, units, blade, 'box', 0.95, 5.1, -0.12, 1.7, 4.4, 0.1, 0xf6ead2);
+    part(renderer, units, blade, 'box', 0, 4.4, 0, 0.38, 8.8, 0.2, 0x8a6a45);
+    part(renderer, units, blade, 'box', 1.15, 6.2, -0.14, 2.1, 5.4, 0.1, 0xf6ead2);
+    part(renderer, units, blade, 'box', 1.15, 8.35, -0.16, 2.1, 0.85, 0.12, 0xc7432e);
   }
 }
 
@@ -121,7 +132,7 @@ export function drawWindmillBlades(renderer, units, time) {
 export function drawLighthouseBeam(renderer, units, time, strength) {
   if (strength <= 0.02) return;
   const lh = PLACES.lighthouse;
-  const baseY = heightAt(lh.x, lh.z) + 19.3;
+  const baseY = heightAt(lh.x, lh.z) + 21.8;
   for (const flip of [0, Math.PI]) {
     const parent = mat4Compose(lh.x, baseY, lh.z, time * 0.42 + flip);
     part(renderer, units, parent, 'cone', 0, -2.5, 46, 15, 92, 15, 0xffe9a8,
@@ -133,8 +144,8 @@ export function drawLighthouseBeam(renderer, units, time, strength) {
 export function drawObjectiveBeacon(renderer, units, target, time) {
   const pulse = 0.75 + Math.sin(time * 2.6) * 0.25;
   const parent = mat4Compose(target.x, target.y, target.z);
-  part(renderer, units, parent, 'cylinder', 0, 16, 0, 2.6, 32, 2.6, 0xffd166,
-    { emissive: 1, alpha: 0.16 * pulse, additive: true });
+  part(renderer, units, parent, 'cylinder', 0, 16, 0, 1.9, 32, 1.9, 0xffd166,
+    { emissive: 1, alpha: 0.09 * pulse, additive: true });
   part(renderer, units, parent, 'octa', 0, 4.6 + Math.sin(time * 2.2) * 0.5, 0, 1.5, 2.1, 1.5, 0xffd166,
     { emissive: 0.9, rotY: time * 1.8 });
   part(renderer, units, parent, 'cylinder', 0, 0.25, 0, 5.2 * pulse, 0.3, 5.2 * pulse, 0xffd166,
@@ -194,5 +205,31 @@ export function drawClouds(renderer, units, clouds, tintColor) {
     draw(0, 0, 0, cloud.scale * 2.6, cloud.scale * 0.85, cloud.scale * 1.7);
     draw(cloud.scale * 1.5, cloud.scale * 0.22, cloud.scale * 0.3, cloud.scale * 1.8, cloud.scale * 0.75, cloud.scale * 1.4);
     draw(-cloud.scale * 1.6, cloud.scale * 0.1, -cloud.scale * 0.2, cloud.scale * 1.6, cloud.scale * 0.7, cloud.scale * 1.3);
+    draw(cloud.scale * 0.4, cloud.scale * 0.55, -cloud.scale * 0.3, cloud.scale * 1.5, cloud.scale * 0.8, cloud.scale * 1.25);
+    draw(-cloud.scale * 0.7, cloud.scale * 0.42, cloud.scale * 0.5, cloud.scale * 1.2, cloud.scale * 0.65, cloud.scale * 1.05);
+  }
+}
+
+// Gulls wheeling over the harbour and lighthouse: two flapping wings each.
+export function drawBirds(renderer, units, time) {
+  const flocks = [
+    { x: 60, y: 42, z: 215, r: 46, speed: 0.11, n: 7 },
+    { x: 205, y: 52, z: -160, r: 58, speed: 0.09, n: 6 },
+    { x: -40, y: 58, z: 40, r: 70, speed: 0.07, n: 5 },
+  ];
+  for (const flock of flocks) {
+    for (let i = 0; i < flock.n; i++) {
+      const a = time * flock.speed + (i / flock.n) * Math.PI * 2;
+      const x = flock.x + Math.cos(a) * flock.r;
+      const z = flock.z + Math.sin(a) * flock.r;
+      const y = flock.y + Math.sin(time * 0.7 + i * 1.9) * 3;
+      const heading = Math.atan2(-Math.sin(a), Math.cos(a));
+      const parent = mat4Compose(x, y, z, heading);
+      const flap = Math.sin(time * 7 + i * 2.3) * 0.65;
+      part(renderer, units, parent, 'box', 0, 0, 0, 0.32, 0.3, 1.15, 0xf6f0e6);
+      part(renderer, units, parent, 'box', -0.95, 0.12, -0.1, 1.9, 0.09, 0.62, 0xe8e2d4, { rotZ: flap });
+      part(renderer, units, parent, 'box', 0.95, 0.12, -0.1, 1.9, 0.09, 0.62, 0xe8e2d4, { rotZ: -flap });
+      part(renderer, units, parent, 'cone', 0, 0, 0.78, 0.2, 0.55, 0.2, 0xeaa63a, { rotX: Math.PI / 2 });
+    }
   }
 }

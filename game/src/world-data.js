@@ -167,7 +167,7 @@ function clearOfPlaces(x, z, pad) {
   return true;
 }
 
-export const PINE_TREES = scatter(340, (x, z) => {
+export const PINE_TREES = scatter(460, (x, z) => {
   const h = heightAt(x, z);
   const inPinewood = dist2d(x, z, PLACES.pinewood.x, PLACES.pinewood.z) < 105;
   const inHighlands = x < -40 && z < 20;
@@ -177,7 +177,7 @@ export const PINE_TREES = scatter(340, (x, z) => {
   return { x, z, h, scale: 0.8 + rng() * 0.9, lean: (rng() - 0.5) * 0.09, tone: rng() };
 });
 
-export const LEAF_TREES = scatter(210, (x, z) => {
+export const LEAF_TREES = scatter(320, (x, z) => {
   const h = heightAt(x, z);
   const inGrove = dist2d(x, z, PLACES.grove.x, PLACES.grove.z) < 95;
   if (h < 1.8 || h > 19 || slopeAt(x, z) > 0.7) return null;
@@ -185,21 +185,21 @@ export const LEAF_TREES = scatter(210, (x, z) => {
   return { x, z, h, scale: 0.75 + rng() * 0.85, tone: rng(), ember: inGrove };
 });
 
-export const ROCKS = scatter(150, (x, z) => {
+export const ROCKS = scatter(200, (x, z) => {
   const h = heightAt(x, z);
   if (h < 0.4 || slopeAt(x, z) < 0.18 && rng() > 0.25) return null;
   if (isOnRoad(x, z)) return null;
   return { x, z, h, scale: 0.5 + rng() * 2.1, rot: rng() * Math.PI * 2, tone: rng() };
 });
 
-export const FLOWER_PATCHES = scatter(260, (x, z) => {
+export const FLOWER_PATCHES = scatter(380, (x, z) => {
   const h = heightAt(x, z);
   if (h < 1.7 || h > 16 || slopeAt(x, z) > 0.55) return null;
   if (isOnRoad(x, z)) return null;
-  return { x, z, h, tone: rng(), count: 3 + Math.floor(rng() * 5) };
+  return { x, z, h, tone: rng(), count: 5 + Math.floor(rng() * 7) };
 });
 
-export const GRASS_TUFTS = scatter(700, (x, z) => {
+export const GRASS_TUFTS = scatter(1200, (x, z) => {
   const h = heightAt(x, z);
   if (h < 1.5 || h > 22 || slopeAt(x, z) > 0.8) return null;
   return { x, z, h, tone: rng(), scale: 0.6 + rng() * 0.9 };

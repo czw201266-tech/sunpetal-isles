@@ -10,7 +10,7 @@ import { buildTerrainMesh, buildRoadMesh, buildPropsMesh, buildSkyMesh, buildWat
 import {
   buildUnitMeshes, drawHero, drawVillager, drawBoat, drawWindmillBlades,
   drawLighthouseBeam, drawObjectiveBeacon, drawSunpetal, drawStarShard,
-  drawBrazierFlame, drawDawnCrystal, drawClouds,
+  drawBrazierFlame, drawDawnCrystal, drawClouds, drawBirds,
 } from './actors.js';
 import { createInput } from './input.js';
 import { createCamera, updateCamera, snapCamera } from './camera.js';
@@ -226,22 +226,24 @@ function applyShotPreset(name) {
   started = true;
   hud.hideStart();
   if (name === 'cover') {
+    // Festival plaza cover: hero entering Brindle Village under the bunting,
+    // market stalls and timber houses mid-ground, shrine gate on the horizon.
     quest.stageIndex = 1;
     quest.petals = 2;
-    player.x = 15; player.z = 133; player.y = heightAt(15, 133);
-    player.heading = Math.atan2(-0.42, -0.91);
-    camera.yaw = 0.44; camera.pitch = 0.27; camera.distance = 20; camera.targetDistance = 20;
-    sky.hour = 9.6;
+    player.x = 3; player.z = 113; player.y = heightAt(3, 113);
+    player.heading = Math.atan2(-0.18, -0.98);
+    camera.yaw = 0.06; camera.pitch = 0.2; camera.distance = 14; camera.targetDistance = 14;
+    sky.hour = 10.4;
   } else if (name === 'boat') {
     quest.stageIndex = 3;
     player.sailing = true;
-    boat.x = 193; boat.z = -2;
+    boat.x = 198; boat.z = -95;
     boat.heading = Math.atan2(PLACES.lighthouse.x - boat.x, PLACES.lighthouse.z - boat.z);
     boat.speed = 7;
     player.x = boat.x; player.z = boat.z; player.y = 1.55; player.heading = boat.heading;
-    camera.yaw = boat.heading + Math.PI + 0.42;
-    camera.pitch = 0.3; camera.distance = 23; camera.targetDistance = 23;
-    sky.hour = 16.9;
+    camera.yaw = boat.heading + Math.PI + 0.5;
+    camera.pitch = 0.24; camera.distance = 19; camera.targetDistance = 19;
+    sky.hour = 15.9;
   } else if (name === 'map') {
     quest.stageIndex = 2;
     quest.braziersLit = 1;
@@ -257,11 +259,11 @@ function applyShotPreset(name) {
     quest.hasCrystal = true;
     quest.braziersLit = 3;
     for (const brazier of BRAZIERS) brazier.lit = true;
-    player.x = PLACES.shrine.x + 12; player.z = PLACES.shrine.z + 20;
+    player.x = PLACES.shrine.x + 10; player.z = PLACES.shrine.z + 17;
     player.y = heightAt(player.x, player.z);
-    player.heading = Math.atan2(-0.55, -0.84);
-    camera.yaw = 0.56; camera.pitch = 0.33; camera.distance = 25; camera.targetDistance = 25;
-    sky.hour = 18.2;
+    player.heading = Math.atan2(-0.5, -0.86);
+    camera.yaw = 0.52; camera.pitch = 0.24; camera.distance = 17; camera.targetDistance = 17;
+    sky.hour = 18.05;
   }
   if (name === 'hero') {
     player.x = 0; player.z = 100; player.y = heightAt(0, 100);
@@ -278,6 +280,23 @@ const shotName = urlParams.get('shot');
 const hiddenLayers = new Set((urlParams.get('hide') || '').split(',').filter(Boolean));
 if (shotName) applyShotPreset(shotName);
 else snapCamera(camera, player);
+// Photo framing overrides for composing screenshots: &x=&z=&yaw=&pitch=&dist=&hour=
+if (shotName) {
+  const num = (key) => {
+    const v = parseFloat(urlParams.get(key));
+    return Number.isFinite(v) ? v : null;
+  };
+  if (num('x') !== null && num('z') !== null && !player.sailing) {
+    player.x = num('x'); player.z = num('z'); player.y = heightAt(player.x, player.z);
+  }
+  if (num('yaw') !== null) camera.yaw = num('yaw');
+  if (num('pitch') !== null) camera.pitch = num('pitch');
+  if (num('dist') !== null) { camera.distance = num('dist'); camera.targetDistance = num('dist'); }
+  if (num('hour') !== null) sky.hour = num('hour');
+  snapCamera(camera, player);
+  // Exposed for composing screenshots from the dev console.
+  window.__photo = { player, camera, sky, snap: () => snapCamera(camera, player), heightAt };
+}
 
 // --- main loop ----------------------------------------------------------------
 
@@ -367,8 +386,8 @@ function frame(now) {
   renderer.frame.sunColor = colors.sun;
   renderer.frame.ambient = colors.ambient;
   renderer.frame.fogColor = colors.fog;
-  const fogFar = 560 - sky.rainAmount * 190 - (1 - sky.daylight) * 120;
-  renderer.frame.fogRange = [150, fogFar];
+  const fogFar = 500 - sky.rainAmount * 180 - (1 - sky.daylight) * 110;
+  renderer.frame.fogRange = [115, fogFar];
   renderer.frame.time = elapsed;
 
   gl.clearColor(colors.horizon[0], colors.horizon[1], colors.horizon[2], 1);
@@ -394,9 +413,10 @@ function frame(now) {
   const windowGlow = clamp(1.15 - sky.daylight * 1.7, 0.06, 1);
   renderer.drawMesh(glowMesh, identity, { emissive: windowGlow });
   if (!hiddenLayers.has('clouds')) drawClouds(renderer, units, sky.clouds, colors.cloud);
+  if (!hiddenLayers.has('birds')) drawBirds(renderer, units, elapsed);
   renderer.drawWater(waterMesh,
-    [0.08 * sky.daylight + 0.02, 0.3 * sky.daylight + 0.05, 0.45 * sky.daylight + 0.09],
-    [0.25 * sky.daylight + 0.04, 0.55 * sky.daylight + 0.08, 0.62 * sky.daylight + 0.1]);
+    [0.03 * sky.daylight + 0.015, 0.26 * sky.daylight + 0.04, 0.46 * sky.daylight + 0.08],
+    [0.16 * sky.daylight + 0.03, 0.58 * sky.daylight + 0.07, 0.66 * sky.daylight + 0.09]);
 
   drawWindmillBlades(renderer, units, elapsed);
   drawLighthouseBeam(renderer, units, elapsed, clamp(1.2 - sky.daylight * 1.6, 0, 1));
