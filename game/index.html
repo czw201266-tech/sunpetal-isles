@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sunpetal Isles — an open-world adventure</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<div id="hud">
+  <div id="quest-tracker" class="panel">
+    <div id="quest-kicker">✦ Main Quest</div>
+    <div id="quest-title">The Dimming</div>
+    <div id="quest-objective">Speak with Elder Maren in Brindle Village</div>
+    <div id="quest-progress"></div>
+    <div id="quest-distance"></div>
+  </div>
+
+  <div id="compass" class="panel">
+    <div id="compass-window">
+      <div id="compass-strip"></div>
+    </div>
+    <div id="compass-needle">▼</div>
+  </div>
+
+  <div id="map-corner">
+    <canvas id="minimap" width="196" height="196"></canvas>
+    <div id="clock-label" class="panel">Day 09:12</div>
+  </div>
+
+  <div id="status-corner" class="panel">
+    <div id="hero-name">Wren, the Lamplighter</div>
+    <div id="stamina-bar"><div id="stamina-fill"></div></div>
+    <div id="shard-count">✦ 0 / 24 star shards</div>
+  </div>
+
+  <div id="controls-hint" class="panel">
+    <span><b>WASD</b> move</span><span><b>Shift</b> run</span><span><b>Space</b> jump</span>
+    <span><b>E</b> interact</span><span><b>Drag</b> camera</span><span><b>M</b> map</span><span><b>H</b> help</span>
+  </div>
+
+  <div id="interact-prompt"></div>
+  <div id="toast"></div>
+
+  <div id="dialogue" class="panel">
+    <div id="dialogue-name">Elder Maren</div>
+    <div id="dialogue-text"></div>
+  </div>
+
+  <div id="banner">
+    <div id="banner-title"></div>
+    <div id="banner-text"></div>
+  </div>
+
+  <div id="touch-controls">
+    <div id="touch-stick"><div id="touch-knob"></div></div>
+    <div id="touch-buttons">
+      <button data-touch-key="e" aria-label="Interact">E</button>
+      <button data-touch-key=" " aria-label="Jump">Jump</button>
+      <button data-touch-key="shift" aria-label="Run">Run</button>
+    </div>
+  </div>
+</div>
+
+<div id="map-overlay" class="overlay hidden">
+  <div class="overlay-card map-card">
+    <h2>Sunpetal Isles</h2>
+    <canvas id="bigmap" width="680" height="680"></canvas>
+    <p class="overlay-note">Gold dashes mark your route. Press <b>M</b> to close the map.</p>
+  </div>
+</div>
+
+<div id="help-overlay" class="overlay hidden">
+  <div class="overlay-card">
+    <h2>How to play</h2>
+    <p>The Dawn Beacon has gone dark, and the isles are dimming with it.
+       You are Wren, the travelling lamplighter. Follow the golden beacon,
+       finish the five stages of the rite, and bring back the dawn.</p>
+    <table>
+      <tr><td>W A S D / Arrows</td><td>Walk, swim and sail</td></tr>
+      <tr><td>Shift</td><td>Run (watch your stamina)</td></tr>
+      <tr><td>Space</td><td>Jump</td></tr>
+      <tr><td>E</td><td>Talk, light braziers, board the boat, claim the crystal</td></tr>
+      <tr><td>Mouse drag / wheel</td><td>Orbit and zoom the camera</td></tr>
+      <tr><td>M</td><td>Open the island map</td></tr>
+      <tr><td>P</td><td>Photo mode (hide the HUD)</td></tr>
+      <tr><td>N</td><td>Mute or unmute sound</td></tr>
+      <tr><td>R</td><td>Return to Brindle Village</td></tr>
+    </table>
+    <p>Twenty-four star shards hide at scenic spots. The boat sails from
+       Brindle Harbor to Lighthouse Isle. Press <b>H</b> to close.</p>
+  </div>
+</div>
+
+<div id="start-overlay" class="overlay">
+  <div class="overlay-card start-card">
+    <div id="start-kicker">An open-world adventure</div>
+    <h1>Sunpetal Isles</h1>
+    <p class="start-story">The Dawn Beacon has gone dark. Cross meadows and
+       pinewood, light the wayward braziers, sail to Lighthouse Isle and
+       carry the Dawn Crystal home to the Shrine of First Light.</p>
+    <button id="start-button">Begin the journey</button>
+    <p class="overlay-note">WASD move · Shift run · E interact · Drag camera · M map</p>
+  </div>
+</div>
+
+<script>
+  // Build the compass strip: N E S W repeated so it can slide forever.
+  (function buildCompass() {
+    var strip = document.getElementById('compass-strip');
+    var points = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]];
+    var html = '';
+    for (var copy = 0; copy < 3; copy++) {
+      for (var i = 0; i < points.length; i++) {
+        html += '<span class="compass-point" style="left:' + ((copy * 360 + points[i][1]) * 2.2) + 'px">' + points[i][0] + '</span>';
+      }
+    }
+    strip.innerHTML = html;
+  })();
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
