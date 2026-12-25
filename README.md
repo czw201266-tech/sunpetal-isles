@@ -23,6 +23,16 @@ generated in code (terrain, villages, music and sound included).
 - **Mouse drag / wheel** — orbit and zoom the camera
 - **M** — island map · **H** — help · **P** — photo mode · **N** — mute
 
+## Why it plays well
+
+- One island, one journey: every landmark you can see (windmill, shrine
+  gate, snow peak, lighthouse) is a place you can walk or sail to, and the
+  parchment map, minimap route and golden beacon always agree.
+- The five-stage quest pulls you across the whole map on foot and by boat,
+  while 24 star shards, villagers and weather reward wandering off-route.
+- Zero dependencies and zero network requests: the world, music and sound
+  are all generated in code, so it runs anywhere a static page opens.
+
 ## What's in the world
 
 - A hand-shaped island with six regions: Brindle Village, Sunpetal Meadow,

@@ -230,19 +230,19 @@ function applyShotPreset(name) {
     // market stalls and timber houses mid-ground, shrine gate on the horizon.
     quest.stageIndex = 1;
     quest.petals = 2;
-    player.x = 3; player.z = 113; player.y = heightAt(3, 113);
+    player.x = 6; player.z = 108; player.y = heightAt(6, 108);
     player.heading = Math.atan2(-0.18, -0.98);
-    camera.yaw = 0.06; camera.pitch = 0.2; camera.distance = 14; camera.targetDistance = 14;
+    camera.yaw = 0.06; camera.pitch = 0.18; camera.distance = 11; camera.targetDistance = 11;
     sky.hour = 10.4;
   } else if (name === 'boat') {
     quest.stageIndex = 3;
     player.sailing = true;
-    boat.x = 198; boat.z = -95;
+    boat.x = 214; boat.z = -150;
     boat.heading = Math.atan2(PLACES.lighthouse.x - boat.x, PLACES.lighthouse.z - boat.z);
     boat.speed = 7;
     player.x = boat.x; player.z = boat.z; player.y = 1.55; player.heading = boat.heading;
     camera.yaw = boat.heading + Math.PI + 0.5;
-    camera.pitch = 0.24; camera.distance = 19; camera.targetDistance = 19;
+    camera.pitch = 0.22; camera.distance = 15; camera.targetDistance = 15;
     sky.hour = 15.9;
   } else if (name === 'map') {
     quest.stageIndex = 2;
@@ -262,8 +262,8 @@ function applyShotPreset(name) {
     player.x = PLACES.shrine.x + 10; player.z = PLACES.shrine.z + 17;
     player.y = heightAt(player.x, player.z);
     player.heading = Math.atan2(-0.5, -0.86);
-    camera.yaw = 0.52; camera.pitch = 0.24; camera.distance = 17; camera.targetDistance = 17;
-    sky.hour = 18.05;
+    camera.yaw = 0.52; camera.pitch = 0.22; camera.distance = 13; camera.targetDistance = 13;
+    sky.hour = 17.7;
   }
   if (name === 'hero') {
     player.x = 0; player.z = 100; player.y = heightAt(0, 100);

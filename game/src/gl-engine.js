@@ -48,10 +48,11 @@ void main() {
   float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
   lit += uSunColor * rim * 0.16 * max(uSunDir.y, 0.0);
   lit = mix(lit, base * 1.65, uEmissive);
-  // Gentle grade: lift saturation slightly, warm the highlights.
+  // Storybook grade: richer saturation so terrain, roofs and landmarks
+  // stay readable at a distance and in small screenshot cells.
   float luma = dot(lit, vec3(0.299, 0.587, 0.114));
-  lit = mix(vec3(luma), lit, 1.13);
-  lit *= vec3(1.03, 1.0, 0.97);
+  lit = mix(vec3(luma), lit, 1.24);
+  lit *= vec3(1.05, 1.0, 0.96);
   float fog = smoothstep(uFogRange.x, uFogRange.y, distance(uCamPos, vWorld));
   gl_FragColor = vec4(mix(lit, uFogColor, fog), uAlpha);
 }`;
